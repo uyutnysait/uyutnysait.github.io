@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хвоя</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&display=swap">
+<style>
+/* Layout: monochrome editorial site around full-bleed photographs. Pinned hero (photo → card), project picker with a full-screen project view, zoom through the glass, rooms, build steps, winter, rounded application form. */
+:root{
+  --bg:#0a0a0a; --s1:#121212; --s2:#1a1a1a; --ink:#f4f4f2; --soft:#9b9b98; --dim:#5f5f5c;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22);
+  --f:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut:max(20px,env(safe-area-inset-left,0px)); --gutR:max(20px,env(safe-area-inset-right,0px));
+  --r:22px;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font-family:var(--f);font-weight:400;font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+html.locked,html.locked body{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.soft{color:var(--soft)}
+.wrap{padding-left:var(--gut);padding-right:var(--gutR)}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.h-xl,.h-l,.h-m{font-weight:300;margin:0;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+.h-xl{font-size:clamp(46px,7.6vw,124px)}
+.h-l{font-size:clamp(38px,5.4vw,84px)}
+.h-m{font-size:clamp(32px,3.8vw,58px)}
+.lead{color:var(--soft);font-size:17px;line-height:1.6;max-width:46ch;margin:0}
+.over{text-shadow:0 2px 24px rgba(0,0,0,.55)}
+.btn{display:inline-flex;align-items:center;gap:12px;font-weight:500;font-size:15px;color:#0a0a0a;background:var(--ink);border:0;border-radius:999px;padding:14px 22px;text-decoration:none;cursor:pointer;transition:transform .3s,background .3s}
+.btn:hover{transform:translateY(-1px);background:#fff}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn .arr{width:26px;height:26px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;transition:transform .3s}
+.btn:hover .arr{transform:translateX(3px)}
+.grain{position:fixed;inset:-50%;z-index:80;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:51;background:var(--bg)}
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--gutR) 16px var(--gut);transition:background .4s}
+.nav.solid{background:rgba(10,10,10,.7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:24px;height:24px}
+.logo b{font-weight:600;font-size:15px;letter-spacing:.3em}
+.logo small{font-size:12px;color:var(--soft);border-left:1px solid var(--line2);padding-left:12px}
+.links{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(10,10,10,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.links a{text-decoration:none;font-size:14px;color:var(--soft);padding:8px 14px;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.nav .btn{padding:11px 18px;font-size:14px}
+
+/* HERO */
+#hero{position:relative;height:100vh;overflow:hidden}
+.media{position:absolute;inset:0;overflow:hidden;clip-path:inset(0% 0% 0% 0% round 0px);will-change:clip-path}
+.media picture{display:block;width:100%;height:100%}
+.media img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);will-change:transform}
+.media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,.15) 42%,rgba(0,0,0,.88) 100%)}
+#heroA .eyebrow{color:#e6e6e3}
+.heroA{position:absolute;left:var(--gut);right:var(--gutR);bottom:28px;z-index:2;display:grid;gap:26px}
+.heroA .h-xl .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.heroA .h-xl .ln > span{display:inline-block}
+.heroBar{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-top:1px solid var(--line2);padding-top:18px}
+.heroBar dl{display:flex;gap:clamp(22px,4vw,64px);margin:0}
+.heroBar dl div{display:grid}
+.heroBar dt{font-weight:300;font-size:clamp(22px,2.2vw,32px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;order:1}
+.heroBar dd{margin:0;font-size:12px;color:var(--soft);order:2}
+.cue{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--soft);letter-spacing:.14em;text-transform:uppercase}
+.cue i{width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.heroB{position:absolute;left:var(--gut);top:50%;transform:translateY(-50%);width:min(37vw,560px);z-index:2;display:grid;gap:24px;opacity:0;visibility:hidden}
+.heroB .row{display:flex;gap:10px;flex-wrap:wrap}
+.plan{position:absolute;right:var(--gutR);bottom:28px;z-index:2;width:150px;opacity:0;visibility:hidden}
+
+/* PICKER: 3D ring, rotates with scroll */
+#pick{position:relative;height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding-top:clamp(84px,11vh,120px);padding-bottom:26px}
+.pr-head{text-align:center;display:grid;gap:12px;justify-items:center}
+.pr-hint{margin:0;font-size:13px;color:var(--soft)}
+.stage{position:relative;perspective:1600px;display:grid;place-items:center}
+.ring{position:relative;width:min(300px,60vw);aspect-ratio:4/5;transform-style:preserve-3d;will-change:transform}
+.ring .pc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.85)}
+.ring .pc::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .5s;z-index:3;pointer-events:none}
+.ring .pc.dim::before{opacity:.58}
+.pr-foot{display:flex;justify-content:center;gap:12px;align-items:center;font-size:13px;color:var(--soft)}
+.pr-foot b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.rb{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font-size:18px;cursor:pointer}
+.touch .rb{display:grid;place-items:center}
+.touch .ring .pc{transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.touch .stage{touch-action:pan-y}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:2px;background:var(--line2);transition:background .3s}.dots i.on{background:var(--ink)}
+.pc{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--s1);cursor:pointer;border:0;padding:0;text-align:left;isolation:isolate}
+.pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.1,1)}
+.pc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.92) 100%);z-index:1}
+.pc .bot{text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.pc:hover img,.pc:focus-visible img{transform:scale(1.07)}
+.pc .top,.pc .bot{position:absolute;left:20px;right:20px;z-index:2}
+.pc .top{top:18px;display:flex;justify-content:space-between;font-size:12px;color:#e8e8e6;letter-spacing:.08em}
+.pc .top span:last-child{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pc .bot{bottom:20px;display:grid;gap:6px}
+.pc h3{margin:0;font-weight:300;font-size:clamp(28px,2.4vw,38px);letter-spacing:-.04em;line-height:1}
+.pc p{margin:0;font-size:14px;color:#cfcfcc;line-height:1.45}
+.pc .go{margin-top:10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.22);padding-top:12px;font-size:13px;color:#e8e8e6}
+.pc .go i{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#0a0a0a;display:grid;place-items:center;font-style:normal;transition:transform .4s}
+.pc:hover .go i{transform:rotate(-45deg)}
+
+/* PROJECT VIEW */
+.pv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pv-bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gutR) 14px var(--gut);pointer-events:none}
+.pv-bar > *{pointer-events:auto}
+.pv-hero{position:relative;height:88vh;min-height:520px;margin-top:-72px;overflow:hidden}
+.pv-hero img{width:100%;height:100%;object-fit:cover}
+.pv-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85))}
+.pv-ht{position:absolute;left:var(--gut);right:var(--gutR);bottom:40px;z-index:2;display:grid;gap:16px}
+.pv-ht .h-xl{font-size:clamp(56px,10vw,170px)}
+.pv-body{padding-block:56px 90px;display:grid;gap:clamp(48px,8vh,90px)}
+.pv-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pv-specs div{padding:22px 24px;display:grid;gap:4px;border-left:1px solid var(--line);min-width:0}
+.pv-specs div:first-child{border-left:0}
+.pv-specs dt{font-weight:300;font-size:clamp(26px,2.6vw,40px);letter-spacing:-.04em;order:1;font-variant-numeric:tabular-nums}
+.pv-specs dd{margin:0;font-size:13px;color:var(--soft);order:2}
+.pv-intro{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,6vw,100px);align-items:start}
+.pv-intro p{margin:0;font-weight:300;font-size:clamp(22px,2.2vw,32px);line-height:1.3;letter-spacing:-.025em}
+.pv-intro ul{list-style:none;margin:0;padding:0;display:grid}
+.pv-intro li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pv-intro li span:last-child{color:var(--soft);text-align:right}
+.pv-gal{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,22px)}
+.pv-gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r)}
+.pv-cta{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,44px);background:radial-gradient(120% 140% at 0% 0%,#1d1d1d,#101010)}
+.pv-cta .row{display:flex;gap:10px;flex-wrap:wrap}
+.flip{position:fixed;z-index:70;object-fit:cover;pointer-events:none}
+
+/* STEP INSIDE */
+#inside{position:relative;height:100vh;overflow:hidden;background:#000}
+#inside .layer{position:absolute;inset:0}
+#inside img{width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+#inside .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 40%,rgba(0,0,0,0) 65%);pointer-events:none}
+.inA,.inB{position:absolute;left:var(--gut);top:50%;transform:translateY(-50%);display:grid;gap:20px;width:min(620px,calc(100% - 40px));box-sizing:border-box;z-index:2;
+  padding:clamp(22px,3vw,40px);border-radius:28px;background:rgba(10,10,10,.5);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1)}
+.inB{opacity:0}
+
+/* ROOMS */
+#rooms{padding-block:clamp(100px,16vh,170px)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;margin-bottom:clamp(36px,6vh,70px)}
+.rm-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(12px,1.4vw,22px);align-items:start}
+.frame{overflow:hidden;border-radius:var(--r);background:var(--s1)}
+.frame img{width:100%;height:116%;object-fit:cover;will-change:transform}
+.f1{aspect-ratio:16/11}.f2{aspect-ratio:4/5;margin-top:16vh}
+figure{margin:0}
+.cap{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);padding-top:12px}
+.cap b{font-weight:500;color:var(--ink)}
+
+/* BUILD */
+#build{padding-block:clamp(60px,10vh,120px) clamp(100px,16vh,170px)}
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px)}
+.bd-media{position:sticky;top:12vh;height:76vh;border-radius:var(--r);overflow:hidden;background:var(--s1)}
+.bd-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s ease,transform 1.4s ease}
+.bd-media img.off{opacity:0;transform:scale(1.06)}
+.bd-media .tag{position:absolute;left:16px;bottom:16px;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;background:rgba(10,10,10,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px 14px;border-radius:999px;border:1px solid var(--line2)}
+.stp{min-height:56vh;display:grid;align-content:center;gap:14px;border-top:1px solid var(--line);opacity:.3;transition:opacity .5s}
+.stp.on{opacity:1}
+.stp .n{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.stp h3{margin:0;font-weight:300;font-size:clamp(28px,3vw,46px);letter-spacing:-.04em;line-height:1.05}
+.stp p{margin:0;color:var(--soft);max-width:44ch}
+
+/* WINTER */
+#winter{position:relative;height:115vh;overflow:hidden}
+#winter img{position:absolute;inset:0;width:100%;height:112%;object-fit:cover;will-change:transform}
+#winter .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.15) 45%,rgba(0,0,0,.8))}
+.wt{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:26px}
+.temps{display:flex;gap:clamp(30px,8vw,140px);align-items:flex-end}
+.temps div{display:grid;gap:6px}
+.temps b{font-weight:200;font-size:clamp(64px,11vw,176px);letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.temps span{font-size:12px;font-weight:500;color:var(--soft);letter-spacing:.16em;text-transform:uppercase}
+
+/* CONTACT */
+#contact{padding-block:clamp(90px,14vh,160px)}
+.lc{display:grid;grid-template-columns:1fr 1.1fr;border:1px solid var(--line);border-radius:32px;overflow:hidden;background:var(--s1)}
+.lc-media{position:relative;min-height:640px}
+.lc-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lc-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.1) 40%,rgba(0,0,0,.85))}
+.lc-media .in{position:absolute;left:28px;right:28px;bottom:28px;z-index:2;display:grid;gap:18px}
+.promise{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.promise li{display:flex;gap:12px;align-items:center;font-size:15px;padding:12px 16px;border-radius:16px;background:rgba(10,10,10,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.promise svg{flex:none;width:20px;height:20px}
+.lc-form{padding:clamp(26px,4vw,52px);display:grid;gap:26px;align-content:start;position:relative}
+.lc-form h2{margin:0}
+.grp{display:grid;gap:12px;border:0;margin:0;padding:0;min-width:0}
+.grp legend,.grp > .lab{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:0;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;color:var(--soft);cursor:pointer;transition:all .25s;user-select:none}
+.chip span:hover{color:var(--ink);border-color:rgba(255,255,255,.4)}
+.chip input:checked + span{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
+.chip input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+.area{display:grid;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:var(--s2)}
+.area .top{display:flex;justify-content:space-between;align-items:baseline}
+.area output{font-weight:300;font-size:34px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.area output small{font-size:16px;color:var(--soft);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--fill,40%),rgba(255,255,255,.15) var(--fill,40%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 6px rgba(255,255,255,.12);cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.area .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fi{position:relative}
+.fi input{width:100%;box-sizing:border-box;font:400 16px var(--f);color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:26px 18px 10px;transition:border-color .25s,background .25s}
+.fi label{position:absolute;left:19px;top:18px;font-size:15px;color:var(--soft);pointer-events:none;transition:all .2s}
+.fi input:focus{outline:none;border-color:rgba(255,255,255,.55);background:#1e1e1e}
+.fi input:focus + label,.fi input:not(:placeholder-shown) + label{top:9px;font-size:11px;letter-spacing:.08em}
+.fi.err input{border-color:#e06a5f}
+.picked{display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line);justify-self:start}
+.picked button{background:none;border:0;color:var(--soft);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.send{width:100%;box-sizing:border-box;justify-content:space-between;padding:10px 10px 10px 26px;font-size:16px}
+.send .arr{width:44px;height:44px}
+.fine{font-size:12px;color:var(--dim);margin:0}
+.done{position:absolute;inset:0;background:var(--s1);display:grid;place-items:center;text-align:center;padding:40px;gap:16px;align-content:center}
+.done svg{width:84px;height:84px}
+.done circle{stroke-dasharray:240;stroke-dashoffset:240;animation:draw .8s .1s ease forwards}
+.done path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .7s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+footer{border-top:1px solid var(--line);padding-block:28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+
+@media (max-width:900px){
+  .links{display:none}.logo small{display:none}
+  .lc{grid-template-columns:1fr}.lc-media{min-height:360px}
+  .pv-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv-specs div:nth-child(3){border-left:0}.pv-specs div:nth-child(n+3){border-top:1px solid var(--line)}
+  .pv-intro,.two,.rm-grid,.bd,.pv-gal{grid-template-columns:1fr}
+  .f2{margin-top:0}
+  .bd-media{position:relative;top:0;height:56vh}
+  .stp{min-height:auto;padding-block:36px}
+}
+@media (max-width:640px){
+  .nav .btn{padding:10px 14px;font-size:13px}
+  .heroB{top:12vh;transform:none;width:auto;right:var(--gutR)}
+  .heroBar .cue{display:none}
+  .heroBar dl{gap:18px}
+  .ring{width:min(240px,58vw)}
+  .pc h3{font-size:26px}.pc p{font-size:13px}
+  .fl{grid-template-columns:1fr}
+  .pv-ht{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){.cue i{animation:none}.pc img{transition:none}}
+/* phones and touch screens: no blur, no blend layers, fewer GPU layers */
+@media (max-width:900px),(pointer:coarse){
+  *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .grain{display:none}
+  .nav.solid{background:rgba(10,10,10,.94)}
+  .inA,.inB{background:rgba(10,10,10,.74)}
+  .btn.ghost{background:rgba(20,20,20,.72)}
+  .media img,#inside img,.frame img,#winter img,.ring{will-change:auto}
+  .ring .pc{box-shadow:0 24px 40px -20px rgba(0,0,0,.8)}
+  .pc .bot{text-shadow:none}
+  .over{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+}
+
+/* ===== Phone animations: one-shot, opacity/translate only ===== */
+.anim .rv{opacity:0;translate:0 28px;transition:opacity .9s ease,translate 1s cubic-bezier(.2,.7,.2,1)}
+.anim .rv.in{opacity:1;translate:0 0}
+.anim .media img{animation:kb 9s cubic-bezier(.2,.6,.2,1) both}
+@keyframes kb{from{scale:1.14}to{scale:1}}
+.anim .wcard{clip-path:inset(14% 10% 14% 10% round 20px);transition:clip-path 1.3s cubic-bezier(.2,.7,.2,1)}
+.anim .wcard img{scale:1.25;transition:scale 1.8s cubic-bezier(.2,.7,.2,1)}
+.anim .wcard figcaption{opacity:0;translate:0 14px;transition:opacity .6s ease .9s,translate .7s ease .9s}
+.anim .wcard.in{clip-path:inset(0% 0% 0% 0% round 20px)}
+.anim .wcard.in img{scale:1}
+.anim .wcard.in figcaption{opacity:1;translate:0 0}
+.anim #inExt{transition:opacity .8s ease .9s}
+.anim #inExt img{transition:scale 1.7s cubic-bezier(.65,0,.3,1);transform-origin:50% 55%}
+.anim #inInt img{scale:1.3;transition:scale 1.6s cubic-bezier(.2,.7,.2,1) 1s}
+.anim #inA{transition:opacity .45s ease,translate .45s ease}
+.anim #inB{opacity:0;translate:0 20px;transition:opacity .7s ease 1.5s,translate .8s cubic-bezier(.2,.7,.2,1) 1.5s}
+.anim #inside.go #inExt{opacity:0}
+.anim #inside.go #inExt img{scale:2.8}
+.anim #inside.go #inInt img{scale:1}
+.anim #inside.go #inA{opacity:0;translate:0 -12px}
+.anim #inside.go #inB{opacity:1;translate:0 0}
+.touch .btn:active,.touch .pc:active{scale:.97;transition:scale .15s}
+
+/* ===== Phone layout: its own composition, not the desktop one squeezed ===== */
+.burger,.mob,.mrow,.stp-img{display:none}
+.menu{position:fixed;inset:0;z-index:45;background:rgba(10,10,10,.97);display:grid;align-content:space-between;gap:28px;
+  padding:calc(96px + env(safe-area-inset-top,0px)) var(--gutR) calc(28px + env(safe-area-inset-bottom,0px)) var(--gut)}
+.menu nav{display:grid}
+.menu nav a{display:flex;align-items:baseline;gap:16px;text-decoration:none;font-weight:300;font-size:34px;letter-spacing:-.04em;padding:14px 0;border-bottom:1px solid var(--line)}
+.menu nav a span{font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--dim)}
+.menu .fine{text-align:center}
+@media (max-width:760px){
+  :root{--gut:max(18px,env(safe-area-inset-left,0px));--gutR:max(18px,env(safe-area-inset-right,0px));--r:20px}
+  body{font-size:15px}
+  .lead{font-size:16px}
+  .h-xl{font-size:clamp(40px,11.5vw,52px);letter-spacing:-.05em}
+  .h-l{font-size:clamp(34px,9.6vw,44px)}
+  .h-m{font-size:clamp(30px,8.4vw,38px)}
+  .eyebrow{font-size:11px;letter-spacing:.16em}
+
+  /* nav: logo + round menu button */
+  .nav{padding-top:12px;padding-bottom:12px}
+  .navcta{display:none}
+  .burger{display:grid;place-content:center;gap:6px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(10,10,10,.55);cursor:pointer;padding:0}
+  .burger i{display:block;width:18px;height:1.5px;background:var(--ink);transition:transform .3s}
+  .burger[aria-expanded="true"] i:first-child{transform:translateY(3.75px) rotate(45deg)}
+  .burger[aria-expanded="true"] i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+
+  /* hero: whole house in frame, title, two buttons, stats */
+  #hero{height:100svh;min-height:600px}
+  .media img{height:116%;object-position:50% 50%;transform:translateY(-14%)}
+  .mrow .btn{font-size:14px}
+  .media::after{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,.2) 45%,rgba(0,0,0,.92) 82%)}
+  .heroA{bottom:calc(22px + env(safe-area-inset-bottom,0px));gap:18px}
+  .mrow{display:flex;gap:10px}
+  .mrow .btn{flex:1;justify-content:center;padding:15px 14px}
+  .mrow .btn:first-child{justify-content:space-between;padding:8px 8px 8px 18px}
+  .mrow .arr{width:36px;height:36px}
+  .heroBar{padding-top:14px;order:3}
+  .heroBar dl{width:100%;justify-content:space-between;gap:10px}
+  .heroBar dt{font-size:24px}
+  .heroBar dd{font-size:11px}
+  .heroB,.plan{display:none}
+
+  /* welcome block (desktop shows this inside the hero) */
+  .mob{display:grid}
+  #welcome{gap:16px;padding-block:64px 40px}
+  .wcard{margin:8px 0 0;border-radius:var(--r);overflow:hidden;position:relative}
+  .wcard img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:42% 50%}
+  .wcard figcaption{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:12px 16px;border-radius:14px;background:rgba(10,10,10,.72);font-size:13px;color:var(--soft)}
+  .wcard figcaption b{color:var(--ink);font-weight:500}
+  .wplan{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+  .wplan svg{width:120px;height:auto}
+  .wplan dl{margin:0;display:grid;gap:8px}
+  .wplan dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .wplan dt{font-weight:400;font-size:17px;order:2}
+  .wplan dd{margin:0;font-size:13px;color:var(--soft);order:1}
+
+  /* step inside: living room with the caption card at the bottom */
+  #inside{height:auto;aspect-ratio:auto;margin:0 var(--gutR) 0 var(--gut);border-radius:var(--r);overflow:hidden}
+  #inInt{position:relative!important;inset:auto}
+  #inExt{z-index:1}
+  .inA,.inB{z-index:2}
+  #inInt img{height:auto;aspect-ratio:3/4;object-position:60% 50%}
+  #inside .shade{display:none}
+  .inA,.inB{position:absolute;top:auto;bottom:12px;left:12px;right:12px;transform:none!important;width:auto;padding:20px;border-radius:16px;gap:10px;box-sizing:border-box}
+  .inA .h-l,.inB .h-l{font-size:28px}
+  .inB .lead{font-size:14px}
+
+  /* rooms: swipe gallery */
+  #rooms{padding-block:64px 24px}
+  .two{gap:14px;margin-bottom:24px}
+  .rm-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gutR));padding-inline:var(--gut) var(--gutR);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .rm-grid::-webkit-scrollbar{display:none}
+  .rm-grid figure{flex:0 0 82%;scroll-snap-align:start}
+  .f1,.f2{aspect-ratio:4/5;margin-top:0}
+  .frame img{height:100%}
+
+  /* projects ring */
+  #pick{height:auto;min-height:640px;padding-block:56px 28px;gap:10px}
+  .ring{width:62vw;max-width:260px}
+  .pr-foot{padding-top:8px}
+  .pc .top,.pc .bot{left:16px;right:16px}
+  .pc .bot{bottom:16px}
+  .pc .go{padding-top:10px;margin-top:6px}
+  .pc .go i{width:30px;height:30px}
+
+  /* build: every step is its own card with a photo */
+  #build{padding-block:56px 64px}
+  .bd-media{display:none}
+  .bd > div:last-child{display:grid;gap:14px}
+  .stp{opacity:1;min-height:0;padding:0 0 20px;gap:10px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--s1)}
+  .stp-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+  .stp .n,.stp h3,.stp p{padding-inline:18px}
+  .stp .n{padding-top:6px}
+  .stp h3{font-size:24px}
+  .stp p{font-size:14px}
+
+  /* winter */
+  #winter{height:78svh;min-height:520px}
+  .temps{gap:24px}
+  .temps b{font-size:clamp(56px,19vw,84px)}
+  .wt .lead{font-size:14px;max-width:32ch}
+
+  /* form: form first, no photo column */
+  #contact{padding-block:56px 48px}
+  .lc{border-radius:26px}
+  .lc-media{display:none}
+  .lc-form{padding:22px 18px 24px;gap:22px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .area output{font-size:30px}
+  .send{padding:8px 8px 8px 22px}
+  .contacts{grid-template-columns:1fr;gap:14px}
+  footer{flex-direction:column;gap:8px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+
+  /* project view */
+  .pv-hero{height:74svh;min-height:460px}
+  .pv-ht .h-xl{font-size:64px}
+  .pv-bar .btn{padding:10px 14px;font-size:13px}
+  .pv-body{padding-block:28px 48px;gap:36px}
+  .pv-specs div{padding:16px}
+  .pv-specs dt{font-size:26px}
+  .pv-intro p{font-size:21px}
+  .pv-cta{flex-direction:column;align-items:stretch;border-radius:22px}
+  .pv-cta .row{flex-direction:column}
+  .pv-cta .btn{justify-content:center}
+}
+</style>
+
+<div class="grain" id="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#hero" aria-label="Хвоя, наверх">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.5 5.5 11h3.8L4.5 18h6v4.5h3V18h6l-4.8-7h3.8z" fill="#f4f4f2"/></svg>
+    <b>ХВОЯ</b><small>дома и виллы под ключ</small>
+  </a>
+  <nav class="links" aria-label="Разделы">
+    <a href="#rooms">Интерьеры</a><a href="#pick">Проекты</a><a href="#build">Как строим</a><a href="#contact">Контакты</a>
+  </nav>
+  <a class="btn navcta" href="#contact">Обсудить проект</a>
+  <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Меню">
+    <a href="#welcome"><span>01</span>Вилла «Белая»</a>
+    <a href="#rooms"><span>02</span>Интерьеры</a>
+    <a href="#pick"><span>03</span>Проекты</a>
+    <a href="#build"><span>04</span>Как строим</a>
+    <a href="#contact"><span>05</span>Заявка</a>
+  </nav>
+  <a class="btn send" href="#contact">Обсудить проект <span class="arr">→</span></a>
+  <p class="fine">Казань · пн–сб, 9:00–20:00</p>
+</div>
+
+<main>
+  <section id="hero" aria-label="Главная">
+    <div class="media" id="heroMedia"><picture><source media="(max-width: 760px)" srcset="img/v_hero_p.jpg"><img id="heroImg" src="img/v_hero.jpg" srcset="img/v_hero_m.jpg 1280w, img/v_hero.jpg 2560w" sizes="100vw" alt="Белая вилла в сосновом лесу в сумерках, окна и бассейн светятся"></picture></div>
+    <div class="heroA" id="heroA">
+      <div class="eyebrow over">Загородные дома и виллы · Татарстан</div>
+      <h1 class="h-xl over" id="heroTitle"><span class="ln"><span>Дом, в который</span></span><span class="ln"><span class="soft" style="color:#cfcfcc">хочется возвращаться</span></span></h1>
+      <div class="heroBar">
+        <dl>
+          <div><dt>150</dt><dd>дней до ключей</dd></div>
+          <div><dt>240 м²</dt><dd>вилла «Белая»</dd></div>
+          <div><dt>6</dt><dd>готовых проектов</dd></div>
+        </dl>
+        <div class="cue" id="cue"><i></i>Листайте</div>
+      </div>
+      <div class="mrow"><a class="btn" href="#contact">Рассчитать <span class="arr">→</span></a><a class="btn ghost" href="#pick">Проекты</a></div>
+    </div>
+    <div class="heroB" id="heroB">
+      <div class="eyebrow">Вилла «Белая» · 240 м²</div>
+      <h2 class="h-l">Добро пожаловать <span class="soft">домой.</span></h2>
+      <p class="lead">Проектируем и строим дома под ключ. Один договор, одна смета и 150 дней от разметки участка до новоселья.</p>
+      <div class="row"><a class="btn" href="#contact">Рассчитать мой дом <span class="arr">→</span></a><a class="btn ghost" href="#pick">Выбрать проект</a></div>
+    </div>
+    <svg class="plan" id="plan" viewBox="0 0 150 96" fill="none" stroke="#f4f4f2" stroke-width="1" aria-label="План первого этажа виллы">
+      <rect x="1" y="1" width="148" height="94" rx="1"/><path d="M72 1v52M72 66v29M1 56h48M60 56h12M106 1v38M106 50v45M106 39h43M1 34h26"/>
+      <path d="M30 95v-2h40v2" stroke-width="2"/>
+      <g fill="#9b9b98" stroke="none" font-size="6.5" font-family="Manrope,sans-serif"><text x="22" y="78">гостиная 64</text><text x="80" y="24">кухня</text><text x="113" y="22">спальня</text><text x="113" y="72">спальня</text><text x="8" y="22">вход</text></g>
+    </svg>
+  </section>
+
+  <section id="welcome" class="wrap mob" aria-label="Вилла «Белая»">
+    <div class="eyebrow">Вилла «Белая» · 240 м²</div>
+    <h2 class="h-l">Добро пожаловать <span class="soft">домой.</span></h2>
+    <p class="lead">Проектируем и строим дома под ключ. Один договор, одна смета и 150 дней от разметки участка до новоселья.</p>
+    <figure class="wcard"><img src="img/v_front_m.jpg" alt="Фасад белой виллы с бассейном" loading="lazy"><figcaption><b>Фасад</b><span>витраж 8 м · бассейн 14 м</span></figcaption></figure>
+    <div class="wplan">
+      <svg viewBox="0 0 150 96" fill="none" stroke="#f4f4f2" stroke-width="1" aria-label="План первого этажа виллы">
+        <rect x="1" y="1" width="148" height="94" rx="1"/><path d="M72 1v52M72 66v29M1 56h48M60 56h12M106 1v38M106 50v45M106 39h43M1 34h26"/>
+        <path d="M30 95v-2h40v2" stroke-width="2"/>
+        <g fill="#9b9b98" stroke="none" font-size="6.5" font-family="Manrope,sans-serif"><text x="22" y="78">гостиная 64</text><text x="80" y="24">кухня</text><text x="113" y="22">спальня</text><text x="113" y="72">спальня</text><text x="8" y="22">вход</text></g>
+      </svg>
+      <dl><div><dt>3</dt><dd>спальни</dd></div><div><dt>2</dt><dd>санузла</dd></div><div><dt>64 м²</dt><dd>гостиная</dd></div></dl>
+    </div>
+  </section>
+
+  <section id="inside" aria-label="Шаг внутрь">
+    <div class="layer" id="inExt"><img src="img/v_front.jpg" srcset="img/v_front_m.jpg 1280w, img/v_front.jpg 2560w" sizes="100vw" alt="Фасад белой виллы с большим витражом"></div>
+    <div class="layer" id="inInt" style="opacity:0"><img src="img/v_living.jpg" srcset="img/v_living_m.jpg 1280w, img/v_living.jpg 2560w" sizes="100vw" alt="Белая гостиная с камином и стеклянной стеной в лес"></div>
+    <div class="shade"></div>
+    <div class="inA over" id="inA">
+      <div class="eyebrow" style="color:#d8d8d5">Витраж 8 метров</div>
+      <h2 class="h-l">Сделайте шаг <span style="color:#cfcfcc">внутрь.</span></h2>
+    </div>
+    <div class="inB over" id="inB">
+      <div class="eyebrow" style="color:#d8d8d5">Гостиная · 64 м² · потолок 4,2 м</div>
+      <h2 class="h-l">Белые стены, огонь и лес <span style="color:#cfcfcc">за стеклом.</span></h2>
+      <p class="lead" style="color:#d8d8d5">Стекло без рам открывается целиком, и гостиная становится одним целым с террасой.</p>
+    </div>
+  </section>
+
+  <section id="rooms" class="wrap" aria-label="Интерьеры">
+    <div class="two">
+      <h2 class="h-m">Комнаты, сделанные <span class="soft">для света.</span></h2>
+      <p class="lead">Окна стоят там, откуда видно лес, а утреннее солнце мы считаем заранее. Кухня смотрит на восход, спальни на тихую сторону участка.</p>
+    </div>
+    <div class="rm-grid">
+      <figure><div class="frame f1"><img data-par src="img/v_kitchen.jpg" srcset="img/v_kitchen_m.jpg 1280w, img/v_kitchen.jpg 1536w" sizes="100vw" alt="Белая кухня с мраморным островом" loading="lazy"></div><figcaption class="cap"><b>Кухня</b><span>остров 3,6 м · окно на восток</span></figcaption></figure>
+      <figure><div class="frame f2"><img data-par src="img/v_bedroom.jpg" srcset="img/v_bedroom_m.jpg 1280w, img/v_bedroom.jpg 1536w" sizes="100vw" alt="Спальня со стеклянной стеной в туманный лес" loading="lazy"></div><figcaption class="cap"><b>Спальня</b><span>вид на лес · 22 м²</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="pick" aria-label="Проекты">
+    <div class="pr-head wrap">
+      <div class="eyebrow">Проекты</div>
+      <h2 class="h-m">Шесть способов <span class="soft">жить в лесу.</span></h2>
+      <p class="pr-hint" id="prHint">Листайте, чтобы повернуть. Нажмите на дом, чтобы открыть обзор.</p>
+    </div>
+    <div class="stage"><div class="ring" id="ring"></div></div>
+    <div class="pr-foot"><button class="rb" id="rPrev" type="button" aria-label="Предыдущий проект">←</button><b id="prN">01</b><div class="dots" id="dots"></div><span>/ 06</span><button class="rb" id="rNext" type="button" aria-label="Следующий проект">→</button></div>
+  </section>
+
+  <section id="build" class="wrap" aria-label="Как мы строим">
+    <div class="two">
+      <h2 class="h-m">Как мы строим <span class="soft">за 150 дней.</span></h2>
+      <p class="lead">Четыре этапа, у каждого свой срок и своя бригада. Стройку видно по камере, а фотоотчёт приходит каждую пятницу.</p>
+    </div>
+    <div class="bd">
+      <div class="bd-media" id="bdMedia">
+        <img src="img/v_build.jpg" srcset="img/v_build_m.jpg 1280w, img/v_build.jpg 1536w" sizes="100vw" alt="Стройка виллы: бетонные стены и кран" loading="lazy">
+        <img class="off" src="img/v_front.jpg" srcset="img/v_front_m.jpg 1280w, img/v_front.jpg 2560w" sizes="100vw" alt="Фасад готовой виллы" loading="lazy">
+        <img class="off" src="img/v_living.jpg" srcset="img/v_living_m.jpg 1280w, img/v_living.jpg 2560w" sizes="100vw" alt="Готовая гостиная" loading="lazy">
+        <img class="off" src="img/v_kitchen.jpg" srcset="img/v_kitchen_m.jpg 1280w, img/v_kitchen.jpg 1536w" sizes="100vw" alt="Готовая кухня" loading="lazy">
+        <div class="tag" id="bdTag">Дни 1–30</div>
+      </div>
+      <div>
+        <article class="stp" data-tag="Дни 1–30"><img class="stp-img" src="img/v_build_m.jpg" alt="" loading="lazy"><div class="n"><span>01</span><span>дни 1–30</span></div><h3>Геология и фундамент</h3><p>Изучаем грунт, размечаем дом на участке и заливаем утеплённую плиту с тёплым полом внутри.</p></article>
+        <article class="stp" data-tag="Дни 31–70"><img class="stp-img" src="img/v_front_m.jpg" alt="" loading="lazy"><div class="n"><span>02</span><span>дни 31–70</span></div><h3>Стены и кровля</h3><p>Возводим коробку и закрываем контур: плоская кровля с внутренним водостоком, на фасаде ни одной трубы.</p></article>
+        <article class="stp" data-tag="Дни 71–120"><img class="stp-img" src="img/v_living_m.jpg" alt="" loading="lazy"><div class="n"><span>03</span><span>дни 71–120</span></div><h3>Стекло и отделка</h3><p>Витражи без рам с тройным стеклом, белая штукатурка фасада, полы из камня и дуба.</p></article>
+        <article class="stp" data-tag="Дни 121–150"><img class="stp-img" src="img/v_kitchen_m.jpg" alt="" loading="lazy"><div class="n"><span>04</span><span>дни 121–150</span></div><h3>Инженерия и ключи</h3><p>Вентиляция с рекуперацией, свет по сценариям, кухня и мебель. В последний день вместе с вами растапливаем камин.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="winter" aria-label="Зима">
+    <img id="wImg" src="img/v_winter.jpg" srcset="img/v_winter_m.jpg 1280w, img/v_winter.jpg 2560w" sizes="100vw" alt="Белая вилла зимней ночью в снегу, окна светятся" loading="lazy">
+    <div class="shade"></div>
+    <div class="wt wrap over">
+      <div class="eyebrow" style="color:#d8d8d5">Январь, ночь</div>
+      <div class="temps"><div><b id="tOut">−30°</b><span>за окном</span></div><div><b id="tIn">+22°</b><span>в гостиной</span></div></div>
+      <p class="lead" style="text-align:center;color:#d8d8d5">Утеплённый контур, тройное стекло и тёплый пол в плите держат дом тёплым в самые сильные морозы.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="wrap" aria-label="Заявка">
+    <div class="lc">
+      <div class="lc-media">
+        <img src="img/v_living.jpg" srcset="img/v_living_m.jpg 1280w, img/v_living.jpg 2560w" sizes="100vw" alt="" loading="lazy">
+        <div class="in">
+          <div class="eyebrow" style="color:#e2e2df">Что будет после заявки</div>
+          <ul class="promise">
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="#f4f4f2" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><path d="M6 10.5 8.6 13 14 7.5"/></svg>Архитектор перезвонит в течение дня</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="#f4f4f2" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><path d="M6 10.5 8.6 13 14 7.5"/></svg>Через 3 дня пришлём планировку</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="#f4f4f2" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><path d="M6 10.5 8.6 13 14 7.5"/></svg>Смета с фиксированной суммой</li>
+          </ul>
+        </div>
+      </div>
+      <form class="lc-form" id="lead" novalidate>
+        <div style="display:grid;gap:14px">
+          <div class="eyebrow">Заявка</div>
+          <h2 class="h-m">Построим <span class="soft">ваш дом.</span></h2>
+        </div>
+        <div class="picked" id="picked" hidden><span>Проект: <b id="pickedName"></b></span><button type="button" id="unpick" aria-label="Убрать выбранный проект">×</button></div>
+        <fieldset class="grp">
+          <legend>Что строим</legend>
+          <div class="chips" id="typeChips">
+            <label class="chip"><input type="radio" name="type" value="Вилла" checked><span>Вилла</span></label>
+            <label class="chip"><input type="radio" name="type" value="Семейный дом"><span>Семейный дом</span></label>
+            <label class="chip"><input type="radio" name="type" value="Шалаш"><span>Шалаш</span></label>
+            <label class="chip"><input type="radio" name="type" value="Баня"><span>Баня</span></label>
+            <label class="chip"><input type="radio" name="type" value="Гостевой дом"><span>Гостевой дом</span></label>
+          </div>
+        </fieldset>
+        <div class="area">
+          <div class="top"><span class="eyebrow">Площадь</span><output id="areaOut" for="area">160<small>м²</small></output></div>
+          <input type="range" id="area" min="30" max="400" step="10" value="160" aria-label="Площадь дома, квадратные метры">
+          <div class="scale"><span>30 м²</span><span>400 м²</span></div>
+        </div>
+        <div class="fl">
+          <div class="fi" id="fiName"><input id="f-name" autocomplete="name" placeholder=" "><label for="f-name">Ваше имя</label></div>
+          <div class="fi" id="fiPhone"><input id="f-phone" type="tel" autocomplete="tel" placeholder=" "><label for="f-phone">Телефон</label></div>
+        </div>
+        <fieldset class="grp">
+          <legend>Как удобнее связаться</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="via" value="Звонок" checked><span>Звонок</span></label>
+            <label class="chip"><input type="radio" name="via" value="Telegram"><span>Telegram</span></label>
+            <label class="chip"><input type="radio" name="via" value="WhatsApp"><span>WhatsApp</span></label>
+          </div>
+        </fieldset>
+        <button class="btn send" type="submit">Отправить заявку <span class="arr">→</span></button>
+        <p class="fine">Демо-сайт: заявка никуда не отправляется.</p>
+        <div class="done" id="done" hidden>
+          <svg viewBox="0 0 84 84" fill="none" stroke="#f4f4f2" stroke-width="2"><circle cx="42" cy="42" r="38"/><path d="M27 43 37 53 58 31"/></svg>
+          <h3 class="h-m" style="font-size:34px" id="doneTitle">Заявка принята</h3>
+          <p class="lead" id="doneText" style="margin-inline:auto"></p>
+          <button class="btn ghost" type="button" id="again">Заполнить ещё раз</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Демо-сайт. Компания «Хвоя» вымышлена, фотографии созданы нейросетью.</span>
+  <span>Сделано в <a href="https://cozystudioru.github.io" target="_blank" rel="noopener">cozy.studio</a></span>
+</footer>
+
+<div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pvTitle" data-lenis-prevent>
+  <div class="pv-bar"><button class="btn ghost" id="pvClose">← Все проекты</button><span class="btn ghost" id="pvCount" style="pointer-events:none">01 / 06</span></div>
+  <header class="pv-hero"><img id="pvImg" alt=""><div class="pv-ht over"><div class="eyebrow" id="pvKick" style="color:#e2e2df"></div><h2 class="h-xl" id="pvTitle"></h2></div></header>
+  <div class="pv-body wrap">
+    <dl class="pv-specs" id="pvSpecs"></dl>
+    <div class="pv-intro"><p id="pvText"></p><ul id="pvFeat"></ul></div>
+    <div class="pv-gal"><img id="pvG1" alt=""><img id="pvG2" alt=""></div>
+    <div class="pv-cta"><h3 class="h-m" id="pvAskT" style="font-size:clamp(28px,3vw,44px)"></h3><div class="row"><button class="btn" id="pvAsk">Обсудить этот проект <span class="arr">→</span></button><button class="btn ghost" id="pvNext"></button></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasG=!!(window.gsap&&window.ScrollTrigger);
+// phones: native scrolling, no grain canvas, no parallax
+const touch=matchMedia('(pointer: coarse)').matches||innerWidth<=760;
+
+if(!touch)(function(){const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),d=x.createImageData(160,160);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+ x.putImageData(d,0,0);$('#grain').style.backgroundImage='url('+c.toDataURL()+')'})();
+
+/* ---------- phone menu ---------- */
+const burger=$('#burger'),menu=$('#menu');
+function setMenu(on){menu.hidden=!on;burger.setAttribute('aria-expanded',on);burger.setAttribute('aria-label',on?'Закрыть меню':'Открыть меню');document.documentElement.classList.toggle('locked',on)}
+burger.addEventListener('click',()=>setMenu(menu.hidden));
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)setMenu(false)});
+
+/* ---------- projects ---------- */
+const P=[
+ {id:'aframe',name:'Шалаш',type:'Шалаш',kick:'Дом-шалаш · склон, берёзы',short:'Стеклянный фасад и спальня под самым коньком.',
+  specs:[['64 м²','площадь'],['75 дней','до ключей'],['1 + антресоль','спальни'],['1,5','этажа']],
+  text:'Треугольный дом для двоих. Фасад целиком из стекла смотрит на лес, а спальня на антресоли спрятана под самым коньком.',
+  feat:[['Кровля','фальц, чёрная'],['Печь','дровяная, в центре'],['Терраса','с уличным очагом'],['Участок','от 6 соток']]},
+ {id:'pier',name:'Пирс',type:'Баня',kick:'Баня на мостках · озеро',short:'Парная с окном на воду и спуск прямо в озеро.',
+  specs:[['36 м²','площадь'],['45 дней','до ключей'],['6 человек','в парной'],['8 м','мостки']],
+  text:'Баня стоит на сваях над водой. Из парной видно озеро, а с мостков можно спуститься прямо в воду.',
+  feat:[['Парная','липа, окно 2 м'],['Печь','дровяная, с баком'],['Мостки','лиственница'],['Основание','винтовые сваи']]},
+ {id:'shade',name:'Тень',type:'Гостевой дом',kick:'Гостевой дом · сосны',short:'Обожжённое дерево, зелёная кровля, стекло в лес.',
+  specs:[['48 м²','площадь'],['60 дней','до ключей'],['студия','планировка'],['1','этаж']],
+  text:'Маленький дом для гостей или кабинета. Фасад из обожжённой доски не боится дождя, на кровле растёт трава.',
+  feat:[['Фасад','обожжённая доска'],['Кровля','зелёная, седум'],['Окна','в пол, без рам'],['Отопление','тёплый пол']]},
+ {id:'shore',name:'Берег',type:'Вилла',kick:'Одноэтажная вилла · у воды',short:'Длинная кровля над террасой и закат в стекле.',
+  specs:[['156 м²','площадь'],['140 дней','до ключей'],['3','спальни'],['1','этаж']],
+  text:'Дом вытянут вдоль берега. Кровля выходит над террасой на четыре метра, и в любую погоду можно сидеть у воды.',
+  feat:[['Вынос кровли','4 м'],['Терраса','42 м²'],['Причал','собственный'],['Стекло','тройное, без рам']]},
+ {id:'hill',name:'Холм',type:'Семейный дом',kick:'Барнхаус · холм над рекой',short:'Чёрный барнхаус и вид на долину со второго света.',
+  specs:[['142 м²','площадь'],['130 дней','до ключей'],['3','спальни'],['2','этажа']],
+  text:'Гостиная со вторым светом и стеклянным фронтоном. Из окна видна вся долина реки.',
+  feat:[['Фасад','чёрная доска'],['Гостиная','второй свет, 6 м'],['Лестница','чёрная сталь'],['Кровля','фальц']]},
+ {id:'pines',name:'Сосны',type:'Семейный дом',kick:'Семейный дом · лес',short:'Четыре спальни, терраса и газон для детей.',
+  specs:[['168 м²','площадь'],['150 дней','до ключей'],['4','спальни'],['2','этажа']],
+  text:'Дом для большой семьи. Кухня-столовая выходит на крытую террасу, детские комнаты на втором этаже.',
+  feat:[['Терраса','крытая, 30 м²'],['Кухня-столовая','38 м²'],['Санузлы','2'],['Гараж','на 1 машину']]}
+];
+const grid=$('#ring'),dotsEl=$('#dots');
+P.forEach((p,i)=>{dotsEl.appendChild(document.createElement('i'));
+  const b=document.createElement('button');b.className='pc';b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Открыть проект «'+p.name+'»');
+  b.innerHTML='<img src="img/'+p.id+'_c.jpg" alt="" loading="lazy"><div class="top"><span>0'+(i+1)+'</span><span>'+p.specs[0][0]+'</span></div>'+
+    '<div class="bot"><h3>'+p.name+'</h3><p>'+p.short+'</p><div class="go"><span>Смотреть проект</span><i>→</i></div></div>';
+  b.addEventListener('click',()=>openP(i,b));grid.appendChild(b);
+});
+const cards=$$('#ring .pc'),dotEls=[...dotsEl.children],N=P.length;let ringRot=0;
+function layoutRing(rot){
+  ringRot=rot;
+  const w=grid.offsetWidth,R=Math.round(w/2/Math.tan(Math.PI/N))+(innerWidth<640?40:70);
+  let best=0,bd=1e9;
+  cards.forEach((c,i)=>{const a=i*360/N+rot;c.style.transform='rotateY('+a+'deg) translateZ('+R+'px)';
+    const d=Math.abs(((a%360)+540)%360-180);if(d<bd){bd=d;best=i}});
+  cards.forEach((c,i)=>{c.classList.toggle('dim',i!==best);c.tabIndex=i===best?0:-1});
+  dotEls.forEach((d,i)=>d.classList.toggle('on',i===best));
+  $('#prN').textContent='0'+(best+1);
+}
+layoutRing(0);addEventListener('resize',()=>layoutRing(ringRot));
+// phones: turn the ring by swipe or arrows instead of by scrolling
+const turn=d=>layoutRing(ringRot-d*360/N);
+$('#rPrev').addEventListener('click',()=>turn(-1));$('#rNext').addEventListener('click',()=>turn(1));
+let sx=null,swiped=false;const stage=$('.stage');
+stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;swiped=false},{passive:true});
+stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){swiped=true;turn(dx<0?1:-1)}},{passive:true});
+stage.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
+
+const pv=$('#pv');let cur=-1,lenis=null;
+function fillP(i){
+  const p=P[i];cur=i;
+  const ss=(n,w)=>'img/'+n+'_m.jpg 1280w, img/'+n+'.jpg '+w+'w';
+  $('#pvImg').sizes='100vw';$('#pvImg').srcset=ss(p.id+'_1',2560);
+  $('#pvG1').sizes=$('#pvG2').sizes='(max-width: 900px) 100vw, 50vw';
+  $('#pvG1').srcset=ss(p.id+'_2',1536);$('#pvG2').srcset=ss(p.id+'_3',1536);
+  $('#pvImg').src='img/'+p.id+'_1.jpg';$('#pvImg').alt='Проект «'+p.name+'»';
+  $('#pvKick').textContent=p.kick;$('#pvTitle').textContent=p.name;$('#pvCount').textContent='0'+(i+1)+' / 0'+P.length;
+  $('#pvSpecs').innerHTML=p.specs.map(s=>'<div><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd></div>').join('');
+  $('#pvText').textContent=p.text;
+  $('#pvFeat').innerHTML=p.feat.map(f=>'<li><span>'+f[0]+'</span><span>'+f[1]+'</span></li>').join('');
+  $('#pvG1').src='img/'+p.id+'_2.jpg';$('#pvG1').alt='Интерьер проекта «'+p.name+'»';
+  $('#pvG2').src='img/'+p.id+'_3.jpg';$('#pvG2').alt='Проект «'+p.name+'», ещё вид';
+  $('#pvAskT').textContent='Нравится «'+p.name+'»?';
+  $('#pvNext').textContent='Следующий: '+P[(i+1)%P.length].name+' →';
+}
+function lock(on){document.documentElement.classList.toggle('locked',on);if(lenis)on?lenis.stop():lenis.start()}
+function openP(i,fromEl){
+  fillP(i);pv.hidden=false;pv.scrollTop=0;lock(true);
+  try{history.replaceState(null,'','#'+P[i].id)}catch(e){}
+  if(!hasG||reduce||!fromEl){pv.style.opacity=1;return}
+  const r=fromEl.getBoundingClientRect(),hero=$('.pv-hero'),hr=hero.getBoundingClientRect();
+  const f=document.createElement('img');f.className='flip';f.src=fromEl.querySelector('img').src;
+  Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'22px'});
+  document.body.appendChild(f);gsap.set(pv,{opacity:0});
+  setTimeout(()=>{if(+getComputedStyle(pv).opacity<.5){gsap.set(pv,{opacity:1});f.remove()}},1600);
+  gsap.to(f,{left:0,top:hr.top,width:innerWidth,height:hr.height,borderRadius:0,duration:.95,ease:'expo.inOut',onComplete(){
+    gsap.to(pv,{opacity:1,duration:.3,onComplete:()=>f.remove()});
+    gsap.from('#pvTitle',{yPercent:60,opacity:0,duration:1,ease:'expo.out'});
+    gsap.from('#pvKick',{opacity:0,y:12,duration:.8,delay:.1});
+  }});
+}
+function closeP(after){
+  let fired=false;
+  const done=()=>{if(fired)return;fired=true;pv.hidden=true;gsap&&gsap.set(pv,{opacity:1});lock(false);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};if(after)setTimeout(after,30)};
+  if(hasG&&!reduce){gsap.to(pv,{opacity:0,duration:.35,onComplete:done});setTimeout(done,450)}else done();
+}
+$('#pvClose').addEventListener('click',()=>closeP());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pv.hidden)closeP()});
+$('#pvNext').addEventListener('click',()=>{const n=(cur+1)%P.length;
+  if(hasG&&!reduce){gsap.to(pv,{opacity:0,duration:.25,onComplete(){fillP(n);pv.scrollTop=0;try{history.replaceState(null,'','#'+P[n].id)}catch(e){};gsap.to(pv,{opacity:1,duration:.4});gsap.from('#pvTitle',{yPercent:60,opacity:0,duration:1,ease:'expo.out'})}})}
+  else{fillP(n);pv.scrollTop=0}});
+$('#pvAsk').addEventListener('click',()=>{const p=P[cur];pick(p);
+  closeP(()=>{const t=$('#contact'),y=t.getBoundingClientRect().top+scrollY-20;
+    if(lenis)lenis.scrollTo(y,{duration:1.4,force:true});else scrollTo({top:y,behavior:reduce?'auto':'smooth'});
+    setTimeout(()=>{if(Math.abs(scrollY-y)>150)scrollTo(0,y)},1700)})});
+function fromHash(){const id=location.hash.slice(1),i=P.findIndex(p=>p.id===id);if(i>=0){openP(i,null);pv.style.opacity=1}}
+addEventListener('hashchange',fromHash);
+
+/* ---------- form ---------- */
+function pick(p){$('#picked').hidden=false;$('#pickedName').textContent='«'+p.name+'»';
+  const r=$$('#typeChips input').find(x=>x.value===p.type);if(r)r.checked=true;
+  const a=parseInt(p.specs[0][0]);if(a){$('#area').value=Math.round(a/10)*10;syncArea()}}
+$('#unpick').addEventListener('click',()=>{$('#picked').hidden=true});
+const area=$('#area');
+function syncArea(){const v=+area.value;$('#areaOut').innerHTML=v+'<small>м²</small>';area.style.setProperty('--fill',((v-area.min)/(area.max-area.min)*100)+'%')}
+area.addEventListener('input',syncArea);syncArea();
+$('#lead').addEventListener('submit',e=>{e.preventDefault();
+  const n=$('#f-name').value.trim(),ph=$('#f-phone').value.replace(/\D/g,'');
+  $('#fiName').classList.toggle('err',!n);$('#fiPhone').classList.toggle('err',ph.length<10);
+  if(!n||ph.length<10){(!n?$('#f-name'):$('#f-phone')).focus();return}
+  const t=$$('input[name=type]').find(x=>x.checked).value,via=$$('input[name=via]').find(x=>x.checked).value;
+  $('#doneTitle').textContent='Спасибо, '+n+'!';
+  $('#doneText').textContent=t+', около '+area.value+' м². Связались бы через: '+via.toLowerCase()+'. Это демо-сайт, поэтому заявка никуда не ушла.';
+  $('#done').hidden=false;
+  if(hasG&&!reduce)gsap.from('#done',{opacity:0,scale:.97,duration:.5,ease:'power2.out'});
+});
+$('#again').addEventListener('click',()=>{$('#done').hidden=true});
+
+/* ---------- build steps ---------- */
+const bdImgs=$$('#bdMedia img'),steps=$$('.stp');
+function setStep(i){bdImgs.forEach((im,j)=>im.classList.toggle('off',j!==i));steps.forEach((s,j)=>s.classList.toggle('on',j===i));$('#bdTag').textContent=steps[i].dataset.tag}
+setStep(0);
+
+if(!hasG){$('#heroB').style.cssText+='opacity:1;visibility:visible';$('#heroA').style.display='none';$('#heroMedia').style.clipPath='none';
+  $('#inInt').style.opacity=1;$('#inB').style.opacity=1;$('#inA').style.display='none';fromHash();return}
+gsap.registerPlugin(ScrollTrigger);
+// the iOS address bar resizing the viewport must not re-measure every pinned scene mid-scroll
+ScrollTrigger.config({ignoreMobileResize:true});
+
+if(!reduce&&!touch&&window.Lenis){
+  lenis=new Lenis({lerp:.085,smoothWheel:true});
+  lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+  $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();lenis.scrollTo(t,{offset:0})}}));
+}
+ScrollTrigger.create({start:60,onToggle:s=>$('#nav').classList.toggle('solid',s.isActive)});
+
+if(!reduce){
+  if(!touch)gsap.from('#heroImg',{scale:1.3,duration:2.4,ease:'expo.out'});
+  gsap.from('#heroTitle .ln > span',{yPercent:110,duration:1.4,ease:'expo.out',stagger:.12,delay:.15});
+  gsap.from('#heroA .eyebrow, .heroBar',{opacity:0,y:20,duration:1,delay:.7,stagger:.12});
+}
+
+// Phones get no pinned, scrubbed scenes at all: the page scrolls natively and each block is a plain picture.
+if(touch){
+  document.documentElement.classList.add('touch');
+  $('#prHint').textContent='Смахните, чтобы повернуть. Нажмите на дом, чтобы открыть обзор.';
+  // Phone animations are time-based and start once when a block comes into view,
+  // so the GPU only works for a second instead of on every scroll frame.
+  $('#inInt').style.opacity='1';
+  const once=(el,fn,th=.2)=>{if(!el)return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fn(e.target);io.unobserve(e.target)}}),{threshold:th});io.observe(el)};
+  if(!reduce){
+    document.documentElement.classList.add('anim');
+    // fade-up reveal, staggered inside each group
+    ['#welcome > :not(.wcard)','.two > *','.pr-head > *','.stage','.pr-foot','.stp','.rm-grid figure','.wt > *','.lc','.contacts > *'].forEach(sel=>{
+      $$(sel).forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=Math.min(i,4)*90+'ms';once(el,t=>t.classList.add('in'),.12)});
+    });
+    once($('.wcard'),t=>t.classList.add('in'),.25);
+    // step inside: the facade flies toward the glass and the living room opens up
+    once($('#inside'),t=>setTimeout(()=>t.classList.add('go'),350),.55);
+    // projects ring spins in
+    layoutRing(150);
+    once($('#pick'),()=>layoutRing(0),.35);
+  }else{gsap.set(['#inExt','#inA'],{display:'none'});gsap.set('#inB',{opacity:1})}
+}else heroTl('inset(15% 2.2% 15% 42% round 24px)',14);
+// hero numbers count up
+$$('.heroBar dt').forEach((dt,i)=>{const m=dt.textContent.match(/^(\d+)(.*)$/);if(!m||reduce)return;const o={v:0};
+  gsap.to(o,{v:+m[1],duration:1.8,delay:.6+i*.15,ease:'power3.out',onUpdate:()=>dt.textContent=Math.round(o.v)+m[2]})});
+function heroTl(card,shift){
+  const tl=gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=160%',scrub:1,pin:true,anticipatePin:1}});
+  tl.to('#heroImg',{scale:1,ease:'none',duration:1},0)
+    .to('#heroA',{autoAlpha:0,y:-60,duration:.3},0)
+    .to('#heroMedia',{clipPath:card,ease:'power2.inOut',duration:.55},.22)
+    .to('#heroImg',{xPercent:shift,ease:'power2.inOut',duration:.55},.22)
+    .fromTo('#heroB',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3},.6)
+    .fromTo('#plan',{autoAlpha:0},{autoAlpha:.8,duration:.2},.7);
+  return ()=>tl.kill();
+}
+
+if(!touch){
+gsap.timeline({scrollTrigger:{trigger:'#inside',start:'top top',end:'+=200%',scrub:1,pin:true,anticipatePin:1}})
+  .fromTo('#inExt img',{scale:1},{scale:3.2,transformOrigin:'50% 55%',ease:'power2.in',duration:1},0)
+  .to('#inA',{opacity:0,y:-50,duration:.22},.1)
+  .to('#inExt',{opacity:0,duration:.25},.62)
+  .fromTo('#inInt',{opacity:0},{opacity:1,duration:.25},.6)
+  .fromTo('#inInt img',{scale:1.3},{scale:1,ease:'power2.out',duration:.45},.6)
+  .fromTo('#inB',{opacity:0,y:40},{opacity:1,y:0,duration:.2},.82);
+$$('[data-par]').forEach(im=>gsap.fromTo(im,{yPercent:-7},{yPercent:7,ease:'none',scrollTrigger:{trigger:im.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
+gsap.fromTo('#wImg',{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:'#winter',start:'top bottom',end:'bottom top',scrub:true}});
+const st={r:0};
+gsap.to(st,{r:-360*(N-1)/N,ease:'none',onUpdate:()=>layoutRing(st.r),
+  scrollTrigger:{trigger:'#pick',start:'top top',end:'+=260%',scrub:1,pin:true,anticipatePin:1,snap:{snapTo:1/(N-1),duration:.5,ease:'power2.inOut'}}});
+}
+steps.forEach((s,i)=>ScrollTrigger.create({trigger:s,start:'top 60%',end:'bottom 40%',onToggle:x=>{if(x.isActive)setStep(i)}}));
+const tc={o:0,i:0};
+gsap.to(tc,{o:-30,i:22,duration:2,ease:'power3.out',scrollTrigger:{trigger:'#winter',start:'top 55%'},
+  onUpdate:()=>{$('#tOut').textContent=(Math.round(tc.o)<0?'−':'')+Math.abs(Math.round(tc.o))+'°';$('#tIn').textContent='+'+Math.round(tc.i)+'°'}});
+if(!touch)$$('.two, .pr-head').forEach(el=>gsap.from(el.children,{opacity:0,y:40,duration:1.1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:el,start:'top 85%'}}));
+if(!touch)gsap.from('.lc',{y:60,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.lc',start:'top 85%'}});
+
+addEventListener('load',()=>ScrollTrigger.refresh());
+fromHash();
+})();
+</script>
+
+</html>
